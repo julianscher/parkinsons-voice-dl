@@ -1,0 +1,12 @@
+torch==2.8.0
+matplotlib==3.10.5
+PyYAML==6.0.2
+numpy==2.2.6
+psutil==7.0.0
+py-cpuinfo==9.0.0
+pylatexenc==2.10
+scikit-learn==1.7.1
+tqdm==4.67.1
+seaborn==0.13.2
+ray==2.48.0
+ray[tune]==2.48.0

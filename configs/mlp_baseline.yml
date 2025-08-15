@@ -1,0 +1,72 @@
+# ===== General ===== #
+seed: 0                                   # Random seed for reproducibility
+name: mlp_baseline                        # Experiment/model name
+device: cpu                               # Device to run on ('cpu' or 'cuda')
+
+# ===== Dataset ===== #
+data: /data                               # Path to dataset directory
+set: parkinson                            # Dataset identifier
+targets: "total_UPDRS"                    # Target variable/label to predict
+splits: [0.8, 0.04, 0.16]                 # Train, validation, and test split ratios
+split_type: "subject_wise_split"          # Split method ('subject_wise_split', 'random_split')
+exclude_cols: ["subject#", "test_time"]   # Columns to remove before training
+transforms:                               # List of preprocessing transformations (applied in order)
+  - name: FeatureReorder                  # Reorder feature columns
+    args:
+      # Standard order
+      new_order: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                   10, 11, 12, 13, 14, 15, 16, 17 ]
+  - name: DimensionalityReduction         # Dimensionality reduction step
+    args:
+      method: "pca"                       # Reduction method ('pca', 'svd', etc.)
+      n_components: 12                    # Number of components to keep
+  - name: StandardScaler                  # Scale features to zero mean, unit variance
+  - name: NaNToNum                        # Replace NaN values with numerical values (e.g., 0)
+batch_size: 128                           # Batch size for training and evaluation
+
+# ===== Training ===== #
+num_epochs: 200                           # Number of training epochs
+
+optimizer: "adam"                         # Optimizer type ('adam', 'sgd', etc.)
+lr: 0.06897466764333118                   # Learning rate
+weight_decay: 3.0284413240066342e-05      # L2 regularization weight decay
+momentum: 0.9442685854899453              # Momentum (used for optimizers like SGD)
+nesterov: False                           # Whether to use Nesterov momentum
+max_grad_norm: 1.0                        # Gradient clipping norm
+
+lr_scheduler: "cosine"                    # Learning rate scheduler type ('cosine', etc.)
+min_lr: 0                                 # Minimum learning rate for scheduler
+
+# ===== Loss fn ===== #
+criterion: "mse"                          # Loss function (mean squared error)
+
+# ===== Architecture ===== #
+model_class: MLP                          # Model architecture to use
+model_args:
+  - hidden_dims: [128, 32]                # Hidden layer sizes
+  - out_dim: 1                            # Output dimension
+  - param_init: "default"                 # Parameter initialization method
+  - activation: "gelu"                    # Activation function
+
+# ===== Logging and Checkpointing ===== #
+logging: True                             # Enable/disable logging
+logging_metrics: ["mae", "r2_score"]      # Metrics to log during training/eval
+best_model_metric: "mae"                  # Metric used to determine "best model"
+checkpointing: True                       # Enable/disable checkpoint saving
+save_every: 1                             # Save checkpoint every N epochs
+
+# ===== Hyperparameter Optimization ===== #
+use_ray: False                            # Enable Ray Tune hyperparameter search
+num_samples: 20                           # Number of Ray Tune samples
+cpus_per_trial: 1                         # CPUs allocated per trial
+gpus_per_trial: 0                         # GPUs allocated per trial
+ray_scheduler: "ASHA"                     # Ray Tune scheduler type
+max_t: 10                                 # Max time units per trial
+ray_scheduler_metric: "loss"              # Metric used for scheduling
+ray_scheduler_mode: "min"                 # Minimize or maximize the scheduler metric
+ray_scheduler_grace_period: 1             # Grace period before early stopping
+ray_scheduler_reduction_factor: 2         # Reduction factor for ASHA scheduler
+
+# ===== Parallelization ===== #
+use_ddp: False                            # Use PyTorch DistributedDataParallel
+init_method: "env://"                     # Initialization method for distributed training
